@@ -30,6 +30,8 @@ The owner and a few friends, each on their own phone (Android Chrome, or iPhone 
 ## Deploy
 Needs HTTPS, or browsers refuse GPS and offline mode. Any static host works.
 
+Hosted with GitHub Pages from `main`, folder `/ (root)`, in the public repo `TomsoucAI/lac-herment-GPS`: a push to `main` is a deploy. Pages is switched on by the owner in the repo's Settings, under Pages; cloud sessions cannot reach that setting.
+
 ## Agent skills
 
 ### Issue tracker
