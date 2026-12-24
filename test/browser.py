@@ -1,7 +1,9 @@
-"""End-to-end check in Chrome with made-up roads and a fake GPS. Run: python3 test/browser.py"""
-import json, math, os, subprocess, sys, time
+"""End-to-end check in Chrome with made-up roads and a fake GPS.
+Setup, once: python -m pip install playwright==1.66.1   (plus Google Chrome; no "playwright install" needed)
+Run: python test/browser.py [screenshot folder, default: the temp folder of the system]"""
+import json, math, os, subprocess, sys, tempfile, time
 from playwright.sync_api import sync_playwright
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=sys.argv[1] if len(sys.argv)>1 else "/tmp"
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=sys.argv[1] if len(sys.argv)>1 else tempfile.gettempdir()
 K=111195*math.cos(math.radians(50))
 P=lambda x,y:(50+y/111195,-68+x/K)  # made-up grid, far from the real route
 main=[(0,0),(40,300),(0,600),(-30,900),(0,1200)]; east=[(0,1200),(300,1260),(600,1200),(1000,1300),(1500,1250)]
@@ -18,7 +20,7 @@ srv=subprocess.Popen([sys.executable,"-m","http.server","8123","--bind","127.0.0
 ok=lambda n,c:(print("ok  " if c else "FAIL",n),fails.append(n) if not c else None); fails=[]; errs=[]
 try:
   with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
+    b=pw.chromium.launch(channel="chrome",args=["--no-sandbox"])
     c=b.new_context(viewport=dict(width=412,height=915),device_scale_factor=2,has_touch=True,is_mobile=True,permissions=["geolocation"],geolocation=dict(latitude=P(-200,-3000)[0],longitude=P(-200,-3000)[1],accuracy=5))
     cors={"access-control-allow-origin":"*"}
     c.route("**/api/interpreter",lambda r:r.fulfill(json=over,headers=cors)); c.route("**/router.project-osrm.org/**",lambda r:r.fulfill(json=osrm,headers=cors))
