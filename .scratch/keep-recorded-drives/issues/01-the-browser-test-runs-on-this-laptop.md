@@ -6,7 +6,7 @@ Spec: `.scratch/keep-recorded-drives/spec.md`, "Browser test on Windows" and "Se
 
 **Blocked by:** None (can start immediately).
 
-**Status:** needs-owner-check
+**Status:** done
 
 **GitHub:** https://github.com/TomsoucAI/lac-herment-GPS/issues/18
 
@@ -28,3 +28,4 @@ Spec: `.scratch/keep-recorded-drives/spec.md`, "Browser test on Windows" and "Se
 - Green after, on the Windows laptop: 12 `ok` lines, 0 `FAIL`, exit code 0. Node test: 13 pass, 0 fail.
 - Linux: not run. The Ubuntu systems on the laptop have no Chrome, and its install needs the owner's password. The playwright 1.66.1 source looks for Chrome at `/opt/google/chrome/chrome` on Linux.
 - Code review: Standards, no findings. Spec, no code defects; the Linux run is the one open item.
+- Owner check, 2026-12-24: passed. Closed with the Linux run still not done.
