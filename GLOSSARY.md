@@ -23,3 +23,11 @@ _Avoid_: Instruction, step, maneuver
 **Entrance**:
 The zec gate where the approach ends and the route starts.
 _Avoid_: Start, gate
+
+**Trip**:
+One destination with its approach, its route, its forest roads and its map, prepared at home and usable with no network.
+_Avoid_: Itinerary, journey
+
+**Map**:
+The drawn background that shows a person where they are. It is separate from the forest roads, which are the network used for rerouting.
+_Avoid_: Basemap, tiles
