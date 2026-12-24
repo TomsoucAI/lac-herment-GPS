@@ -25,6 +25,13 @@ The first slice: a person names a cabin, the app computes the whole way from hom
 
 <!-- one line per resolved ticket: gist, then the link -->
 
+- [What map apps do for a driver](issues/01-what-map-apps-do-for-a-driver.md): offline voice guidance on forest roads already exists (OsmAnd, Organic Maps, onX, Gaia); our difference is the package of one link, no setup and the preparer's own named turns, and it is not real until the link exists.
+- [Rules for an interface read at a glance](issues/06-rules-for-an-interface-read-at-a-glance.md): 25 checkable rules; while driving the car-platform sizes apply (32 px text, 76 px targets, looks of 2 s), at home WCAG 2.2 AA; the screens of today miss several.
+- [Offline map parts for a PWA](issues/03-offline-map-parts-for-a-pwa.md): open-source parts exist for each layer as copied files; a vector map of one zec-sized area is 6 to 7 MB; three combinations go to the prototype; a public area file raises a privacy decision.
+- [Limits of an installed PWA](issues/04-limits-of-an-installed-pwa.md): on iPhone a tapped link never reaches the installed app, so a trip is pasted in; no position with the screen locked on either system; storage is large and safe in the installed app; three possible faults in the code of today need a real phone.
+- [Road data for Quebec forest roads](issues/02-road-data-for-quebec-forest-roads.md): the government's RQTT is the best forest-road source (CC BY 4.0); OpenStreetMap held 13% to 80% of its drivable length in three sample areas; mixing the two has a licence problem; no source gives a road's condition today.
+- [Routing and place search](issues/05-routing-and-place-search.md): public routers refuse or avoid rough and private forest tracks and move the end point without an error; no mature router runs in the browser, so `nav.js` stays the offline router; Quebec's official place names fit in a 0.74 MB static file.
+
 ## Not yet specified
 
 - How a recorded drive corrects a trip: when it replaces the computed way, how turns get their names, what a bad GPS recording does. Waits for the road-data gate.
