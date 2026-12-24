@@ -2,6 +2,7 @@
 
 Type: task
 Status: open
+GitHub: https://github.com/TomsoucAI/lac-herment-GPS/issues/10
 
 ## Question
 

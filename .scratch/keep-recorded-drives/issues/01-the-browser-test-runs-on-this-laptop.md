@@ -1,0 +1,21 @@
+# 01: The browser test runs on this laptop
+
+**What to build:** the owner runs `python test/browser.py` on the Windows laptop and the full drive runs in Chrome, with the fake GPS and the network off. The same command still runs on Linux. Today the test names a Linux Chrome path and a Linux folder for its screenshots, and Python playwright is not installed on the laptop. The machine supplies both values, with defaults that work on Windows and on Linux. Playwright is installed at a pinned version, and the run instructions of the test name that version. The app does not change in this ticket.
+
+Spec: `.scratch/keep-recorded-drives/spec.md`, "Browser test on Windows" and "Security check" (dependency).
+
+**Blocked by:** None (can start immediately).
+
+**Status:** ready-for-agent
+
+**GitHub:** https://github.com/TomsoucAI/lac-herment-GPS/issues/18
+
+**Owner verifies:** you run `python test/browser.py` in the repo. Each line starts with `ok`, no line starts with `FAIL`, and the command ends with exit code 0.
+
+- [ ] `python test/browser.py` ends with exit code 0 on the Windows laptop, and its real output is shown in the conversation.
+- [ ] The Chrome path and the screenshot folder come from the machine. No path of one system is the only choice in the test.
+- [ ] The command still runs on Linux with no argument.
+- [ ] The run instructions of the test name the pinned playwright version and the install command.
+- [ ] The steps and the checks of the test of today are the same: no check is removed or weakened.
+- [ ] No file of the app changes (`index.html`, `app.js`, `nav.js`, `sw.js`).
+- [ ] The implementer reads the current Playwright documentation through Context7 before a change to a Playwright call.

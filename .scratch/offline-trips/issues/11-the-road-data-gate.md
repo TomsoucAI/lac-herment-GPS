@@ -2,6 +2,7 @@
 
 Type: grilling
 Status: open
+GitHub: https://github.com/TomsoucAI/lac-herment-GPS/issues/12
 Blocked by: 10
 
 ## Question

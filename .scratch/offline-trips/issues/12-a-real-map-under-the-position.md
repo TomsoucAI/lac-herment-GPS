@@ -2,6 +2,7 @@
 
 Type: prototype
 Status: open
+GitHub: https://github.com/TomsoucAI/lac-herment-GPS/issues/13
 Blocked by: 03, 04
 
 ## Question

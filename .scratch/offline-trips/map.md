@@ -1,6 +1,7 @@
 # Map: offline trips to any cabin
 
 Label: wayfinder:map
+GitHub: https://github.com/TomsoucAI/lac-herment-GPS/issues/1
 
 ## Destination
 
