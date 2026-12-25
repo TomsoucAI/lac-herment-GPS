@@ -19,7 +19,7 @@ Phones: write the model and the system version of each phone (Android: Settings,
 Three facts about the app of today decide the order of the steps:
 
 - The app records your drive only while guidance runs ("Guide-moi au chalet" or "Trajet du retour"), and only with the screen on and the app in front.
-- A new start of guidance erases the recording before it. Export each drive before you start the next one.
+- The app keeps each recorded drive. One export gives one file with all of them, one track per drive, named with its start date and time.
 - The export can fail on a phone (item 16). Thus a second recorder runs on each drive.
 
 #### A. At home, with internet (do this 1 or 2 days before)
@@ -46,9 +46,9 @@ Before you leave: phone plugged in, on a mount, volume up. Start the second reco
 15. No network: when the signal is gone, the map, the position and the voice continue.
 16. Arrival: the app says that you arrived, at the right place.
 
-#### C. At the cabin, before any other start of guidance
+#### C. At the cabin
 
-17. Press "Arrêter", then "Exporter mon trajet". Does a file `mon-trajet.gpx` arrive in Files or Downloads? On iPhone, write if the app gets stuck on a blank page or a page with no way back. If the export fails, do not press "Guide-moi" or "Trajet du retour": the recording is still in the app. Stop the second recorder and export its file too.
+17. Press "Arrêter", then "Exporter mon trajet". Does a file `mon-trajet.gpx` arrive in Files or Downloads? On iPhone, write if the app gets stuck on a blank page or a page with no way back. If the export fails, you can still start the drive back: the app keeps the recorded drive, and you can export it later. Stop the second recorder and export its file too.
 18. Rename the file so the route and the direction are clear (for example `route1-in-android.gpx`). Keep it on the phone. Do not send it to a public place.
 
 #### D. On the drive back
@@ -56,7 +56,7 @@ Before you leave: phone plugged in, on a mount, volume up. Start the second reco
 Start the second recorder, then "Trajet du retour". Repeat items 11 to 15, then:
 
 19. The return cues: write each instruction that was wrong or missing. The return trip uses computed cues only.
-20. At the end: "Arrêter", "Exporter mon trajet", rename (for example `route1-out-android.gpx`).
+20. At the end: "Arrêter", "Exporter mon trajet", rename (for example `route1-in-and-out-android.gpx`). The file holds each recorded drive on the phone, the short test walks included.
 
 #### E. Back home
 
