@@ -8,7 +8,7 @@ Spec: `.scratch/keep-recorded-drives/spec.md`. The sections "Implementation Deci
 
 **Blocked by:** 01 (The browser test runs on this laptop).
 
-**Status:** needs-owner-check
+**Status:** done
 
 **GitHub:** https://github.com/TomsoucAI/lac-herment-GPS/issues/19
 
@@ -41,3 +41,4 @@ Spec: `.scratch/keep-recorded-drives/spec.md`. The sections "Implementation Deci
 - Code review: Standards, no hard violation. Spec, nothing missing and no scope creep. Fixed after the review: names in the GPX function, one inexact comment.
 - Known gap, allowed by the spec: after a failed save, the kept drive is in memory only. The next recorded drive overwrites its stored copy, so it is lost if the app closes before a later save works.
 - Parked: rename `S.trail` in memory to the glossary term. The stored name must stay, or phones lose the recording they hold.
+- Owner check, 2026-12-24: passed. Closed.
