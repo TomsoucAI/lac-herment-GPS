@@ -279,6 +279,14 @@ function routeFromOsrm(j) {
   return r;
 }
 
-const Nav = { dist, bearing, turn, lerp, project, makeRoute, pointAt, bearingAt, snap, routeFromGpx, concat, sliceFrom, secondsLeft, buildGraph, nearestEdge, junctionCues, routeToTrack, reverse, parseOverpass, routeFromOsrm };
+// Recorded drives [{ start, pts: [[lat, lon, time]] }] to GPX text, one track per drive, named with its local start time.
+function gpxFromRecordedDrives(drives) {
+  const two = n => String(n).padStart(2, '0');
+  const name = t => { const d = new Date(t); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`; };
+  const point = t => `<trkpt lat="${t[0]}" lon="${t[1]}"><time>${new Date(t[2]).toISOString()}</time></trkpt>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Lac Herment" xmlns="http://www.topografix.com/GPX/1/1">\n${drives.map(r => `<trk><name>${name(r.start)}</name><trkseg>\n${r.pts.map(point).join('')}</trkseg></trk>\n`).join('')}</gpx>`;
+}
+
+const Nav = { dist, bearing, turn, lerp, project, makeRoute, pointAt, bearingAt, snap, routeFromGpx, concat, sliceFrom, secondsLeft, buildGraph, nearestEdge, junctionCues, routeToTrack, reverse, parseOverpass, routeFromOsrm, gpxFromRecordedDrives };
 if (typeof module !== 'undefined') module.exports = Nav; else root.Nav = Nav;
 })(typeof self !== 'undefined' ? self : this);

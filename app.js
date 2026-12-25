@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id), S = {
   gpx: null, map: null, approach: null, track: null, graph: null, // saved data and what is built from it
   mode: 'setup', back: false, sim: null, route: null, d: null, fix: null, show: null, offCount: 0, maxD: 0,
-  said: new Set(), voice: true, follow: true, zoom: 1, pan: [0, 0], head: 0, trail: [], signal: null, dark: false, arrived: false, lastReroute: 0,
+  said: new Set(), voice: true, follow: true, zoom: 1, pan: [0, 0], head: 0, trail: [], recordedDrives: [], signal: null, dark: false, arrived: false, lastReroute: 0,
 };
 window.S = S; // handy for debugging and for the browser test
 
@@ -24,6 +24,17 @@ function rebuild() {
 }
 const bbox = pts => pts.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])], [90, 180, -90, -180]);
 
+// ---- recorded drives: S.trail is the current one, S.recordedDrives are the ones before it, oldest first
+const allRecordedDrives = () => S.trail.length > 1 ? [...S.recordedDrives, { start: S.trail[0][2], pts: S.trail }] : S.recordedDrives;
+function keepRecordedDrive() {
+  if (S.trail.length > 1) {
+    S.recordedDrives = allRecordedDrives();
+    // One transaction, so a phone that stops here holds the drive once: never lost, never twice.
+    kv('readwrite', s => { s.put(S.recordedDrives, 'recordedDrives'); return s.put([], 'trail'); }).catch(() => { /* still in memory; the next start saves the whole list again */ });
+  }
+  S.trail = [];
+}
+
 // ---- setup screen
 function row(id, ok, text) { $(id).classList.toggle('ok', !!ok); $(id).querySelector('span').textContent = text; }
 function renderSetup() {
@@ -36,7 +47,7 @@ function renderSetup() {
   $('bApp').textContent = S.approach ? 'Refaire' : 'Enregistrer';
   row('rOff', off, off ? 'Enregistrée sur ce téléphone' : 'Recharge la page une fois avec Internet');
   $('bMap').disabled = $('bApp').disabled = $('bGo').disabled = $('bBack').disabled = $('bSim').disabled = !S.track;
-  $('bTrail').disabled = S.trail.length < 2;
+  $('bTrail').disabled = !allRecordedDrives().length;
   const left = [S.track, S.map, S.approach, off].filter(x => !x).length;
   $('ready').textContent = left ? `${left} chose${left > 1 ? 's' : ''} à enregistrer avant de perdre le signal.` : 'Tout est sur ce téléphone. Tu peux perdre le signal.';
   $('bTheme').textContent = S.dark ? 'Carte claire' : 'Carte sombre';
@@ -83,8 +94,7 @@ $('bApp').onclick = () => busy($('bApp'), async () => {
 $('bGps').onclick = async () => { $('bGps').disabled = true; row('rGps', false, 'Recherche des satellites…'); try { const p = await locate(); row('rGps', true, `Fonctionne, précis à ${Math.round(p.coords.accuracy)} m`); } catch (e) { row('rGps', false, gpsError(e)); } $('bGps').disabled = false; };
 $('bTheme').onclick = () => { S.dark = !S.dark; localStorage.dark = S.dark ? 1 : 0; document.body.classList.toggle('dark', S.dark); renderSetup(); };
 $('bTrail').onclick = () => {
-  const x = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Lac Herment" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Mon trajet</name><trkseg>\n${S.trail.map(t => `<trkpt lat="${t[0]}" lon="${t[1]}"><time>${new Date(t[2]).toISOString()}</time></trkpt>`).join('\n')}\n</trkseg></trk></gpx>`;
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([x], { type: 'application/gpx+xml' })); a.download = 'mon-trajet.gpx'; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Nav.gpxFromRecordedDrives(allRecordedDrives())], { type: 'application/gpx+xml' })); a.download = 'mon-trajet.gpx'; a.click();
 };
 
 // ---- choosing a route from a position, best option first
@@ -125,7 +135,7 @@ function start({ back = false, sim = false } = {}) {
     const r = S.approach ? Nav.concat(S.approach, S.track) : S.track; S.sim = { r, d: S.approach ? Math.max(0, S.approach.total - 600) : 0 };
     simT = setInterval(() => { S.sim.d = Math.min(r.total, S.sim.d + 25); const p = Nav.pointAt(r, S.sim.d); onFix({ p, acc: 5, speed: 12, head: Nav.bearingAt(r, S.sim.d), t: Date.now() }); }, 500);
   } else {
-    S.trail = [];
+    keepRecordedDrive();
     watch = navigator.geolocation.watchPosition(g => { const c = g.coords; onFix({ p: [c.latitude, c.longitude], acc: c.accuracy, speed: c.speed || 0, head: c.heading, t: g.timestamp }); },
       e => { if (!S.fix || e.code === 1) banner('straight', '', gpsError(e), true); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
   }
@@ -271,7 +281,7 @@ $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText($('
 (async () => {
   S.dark = localStorage.dark ? localStorage.dark === '1' : matchMedia('(prefers-color-scheme: dark)').matches; S.voice = localStorage.voice !== '0';
   document.body.classList.toggle('dark', S.dark); voiceIcon();
-  [S.gpx, S.map, S.approach, S.trail, S.signal] = await Promise.all(['gpx', 'map', 'approach', 'trail', 'signal'].map(load)); S.trail ||= [];
+  [S.gpx, S.map, S.approach, S.trail, S.signal, S.recordedDrives] = await Promise.all(['gpx', 'map', 'approach', 'trail', 'signal', 'recordedDrives'].map(load)); S.trail ||= []; S.recordedDrives ||= [];
   rebuild(); row('rGps', false, 'Pas encore testé'); $('help').open = !S.track; renderSetup();
   if ('serviceWorker' in navigator) { navigator.serviceWorker.addEventListener('controllerchange', renderSetup); navigator.serviceWorker.register('sw.js').catch(() => {}); }
 })();

@@ -53,3 +53,19 @@ test('saved approach is worded in French', () => {
   const r = N.routeFromOsrm({ routes: [{ distance: 300, duration: 30, geometry: { coordinates: [P(0, 0), P(0, 100), P(100, 100), P(100, 200)].map(p => [p[1], p[0]]) }, legs: [{ steps: [step(100, 'depart'), step(100, 'turn', 'right', 'Rue Test'), step(100, 'fork', 'slight left', ''), step(0, 'arrive')] }] }] });
   A.deepEqual(r.cues.map(c => c.text), ['Tourne à droite sur Rue Test', 'Garde la gauche']);
 });
+test('recorded drives become one GPX file, one track per drive, oldest first', () => {
+  const tz = process.env.TZ; process.env.TZ = 'America/Toronto'; // names are in local time, so the test fixes the zone
+  try {
+    const x = N.gpxFromRecordedDrives([
+      { start: Date.UTC(2026, 0, 5, 12, 9), pts: [[50, -68, Date.UTC(2026, 0, 5, 12, 9)], [50.001, -68, Date.UTC(2026, 0, 5, 12, 10, 30)]] },
+      { start: Date.UTC(2026, 6, 8, 1, 30), pts: [[50.002, -68.001, Date.UTC(2026, 6, 8, 1, 30)], [50.003, -68.001, Date.UTC(2026, 6, 8, 1, 31)]] },
+    ]);
+    const tracks = x.split('<trk>').slice(1);
+    A.deepEqual(tracks.map(k => k.match(/<name>(.*?)<\/name>/)[1]), ['2026-01-05 07:09', '2026-07-07 21:30']);
+    A.deepEqual(tracks.map(k => [...k.matchAll(/<trkpt lat="(.*?)" lon="(.*?)"><time>(.*?)<\/time><\/trkpt>/g)].map(m => m.slice(1))), [
+      [['50', '-68', '2026-01-05T12:09:00.000Z'], ['50.001', '-68', '2026-01-05T12:10:30.000Z']],
+      [['50.002', '-68.001', '2026-07-08T01:30:00.000Z'], ['50.003', '-68.001', '2026-07-08T01:31:00.000Z']],
+    ]);
+  } finally { if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz; }
+});
+test('no recorded drive gives a GPX file with no track', () => { A.match(N.gpxFromRecordedDrives([]), /^<\?xml [^>]*>\s*<gpx [^>]*>\s*<\/gpx>$/); });

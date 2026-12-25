@@ -24,6 +24,10 @@ _Avoid_: Instruction, step, maneuver
 The zec gate where the approach ends and the route starts.
 _Avoid_: Start, gate
 
+**Recorded drive**:
+The positions that the app records during one run of guidance, from its start to its stop. A trip can have many recorded drives; the preview makes none.
+_Avoid_: Trail, trace, track
+
 **Trip**:
 One destination with its approach, its route, its forest roads and its map, prepared at home and usable with no network.
 _Avoid_: Itinerary, journey

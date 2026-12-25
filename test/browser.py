@@ -1,7 +1,7 @@
 """End-to-end check in Chrome with made-up roads and a fake GPS.
 Setup, once: python -m pip install playwright==1.66.1   (plus Google Chrome; no "playwright install" needed)
 Run: python test/browser.py [screenshot folder, default: the temp folder of the system]"""
-import json, math, os, subprocess, sys, tempfile, time
+import json, math, os, re, subprocess, sys, tempfile, time
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=sys.argv[1] if len(sys.argv)>1 else tempfile.gettempdir()
 K=111195*math.cos(math.radians(50))
@@ -29,10 +29,18 @@ try:
     g.set_input_files("#file",files=[dict(name="r.gpx",mimeType="application/octet-stream",buffer=gpx.encode())]); g.wait_for_selector("#rRoute.ok")
     g.click("#bMap"); g.wait_for_selector("#rMap.ok"); g.click("#bApp"); g.wait_for_selector("#rApp.ok"); g.click("#bGps"); g.wait_for_selector("#rGps.ok"); g.wait_for_selector("#rOff.ok")
     g.screenshot(path=OUT+"/2-ready.png"); ok("everything saved","Tout est sur ce téléphone" in g.inner_text("#ready"))
+    ok("no recorded drive, no export",g.is_disabled("#bTrail"))
+    old=[[*P(0,20*i),1767614940000+i*2000] for i in range(3)]  # a recording as the app of today saves it
+    g.evaluate("t=>save('trail',t)",old)
     c.set_offline(True); srv.terminate(); srv.wait(); g.reload(); g.wait_for_selector("#rMap.ok"); ok("reopens with no network and no server",g.locator(".row.ok").count()>=4)
     def at(x,y,n=1,wait=1100):
       for i in range(n):
         p=P(x+i*.3,y); c.set_geolocation(dict(latitude=p[0],longitude=p[1],accuracy=5)); g.wait_for_timeout(wait)
+    def export():
+      with g.expect_download() as d: g.click("#bTrail")
+      ok("export file name",d.value.suggested_filename=="mon-trajet.gpx")
+      with open(d.value.path(),encoding="utf-8") as f: x=f.read()
+      return [(re.search("<name>(.*?)</name>",k)[1],[(float(a),float(o),z) for a,o,z in re.findall('lat="(.*?)" lon="(.*?)"><time>(.*?)</time>',k)]) for k in x.split("<trk>")[1:]]
     txt=lambda:g.inner_text("#cue").replace("\n"," | ")
     at(-200,-3000); g.click("#bGo"); g.wait_for_timeout(1500); ok("starts on the saved approach: "+txt(),"Tourne à gauche sur Route Test" in txt())
     at(0,-100); ok("hands over to the forest route: "+txt(),"1,3 km" in txt() and "Tourne à droite" in txt())
@@ -41,8 +49,16 @@ try:
     at(1499,1250,2); at(1500,1250,2); ok("arrival: "+txt(),"Arrivée au lac" in txt())
     g.click("#bSos"); g.screenshot(path=OUT+"/5-coords.png"); ok("coordinates","50.01" in g.inner_text("#sosC")); g.click("#bSosX"); g.click("#bEnd")
     at(-700,530); g.click("#bGo"); g.wait_for_timeout(1500); ok("cold start on a side road, offline: "+txt(),"Tourne à gauche" in txt()); g.click("#bEnd")
-    at(1500,1250); g.click("#bBack"); g.wait_for_timeout(1500); ok("drive back out: "+txt(),"Tourne à gauche" in txt()); g.click("#bEnd")
-    g.click("#bTheme"); g.click("#bSim"); g.wait_for_timeout(18000); g.screenshot(path=OUT+"/6-night.png"); ok("preview: "+txt(),g.evaluate("S.d")>800)
+    at(1500,1250); g.click("#bBack"); g.wait_for_timeout(1500); ok("drive back out: "+txt(),"Tourne à gauche" in txt()); at(1000,1300); g.click("#bEnd")
+    before=export(); g.click("#bTheme"); g.click("#bSim"); g.wait_for_timeout(18000); g.screenshot(path=OUT+"/6-night.png"); ok("preview: "+txt(),g.evaluate("S.d")>800)
+    g.click("#bEnd"); ok("the preview adds no recorded drive and removes none",export()==before)
+    g.reload(); g.wait_for_selector("#rMap.ok"); drives=export(); names=[n for n,_ in drives]
+    ok("the exported file holds each drive after a reload, offline: "+str([(n,len(p)) for n,p in drives]),len(drives)==3 and drives[0][1]==[(a,o,time.strftime("%Y-%m-%dT%H:%M:%S.000Z",time.gmtime(t/1000))) for a,o,t in old]
+      and all(re.fullmatch(r"\d{4}-\d\d-\d\d \d\d:\d\d",n) for n in names) and [p[0][2] for _,p in drives]==sorted(p[0][2] for _,p in drives) and all(len(p)>1 for _,p in drives))
+    g.evaluate("()=>{const put=IDBObjectStore.prototype.put; IDBObjectStore.prototype.put=function(...a){const r=put.apply(this,a); this.transaction.abort(); return r;}}")  # a phone that cannot save
+    g.click("#bGo"); g.wait_for_timeout(1500); ok("guidance starts when the save fails: "+txt(),"chalet" in txt()); g.click("#bEnd"); ok("a failed save loses no recorded drive in this run",export()==drives)
+    g.reload(); g.wait_for_selector("#rMap.ok"); g.click("#bGo"); g.wait_for_timeout(500); g.reload(); g.wait_for_selector("#rMap.ok")
+    ok("the app closes just after a start: each recorded drive is there once",export()==drives)
     ok("no page errors "+str(errs),not errs); b.close()
 finally: srv.poll() is None and srv.terminate()
 sys.exit(bool(fails))
