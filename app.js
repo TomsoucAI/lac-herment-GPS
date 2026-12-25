@@ -30,7 +30,7 @@ function keepRecordedDrive() {
   if (S.trail.length > 1) {
     S.recordedDrives = allRecordedDrives();
     // One transaction, so a phone that stops here holds the drive once: never lost, never twice.
-    kv('readwrite', s => { s.put(S.recordedDrives, 'recordedDrives'); return s.put([], 'trail'); }).catch(() => { /* still in memory; the next start saves the whole list again */ });
+    kv('readwrite', s => { s.put(S.recordedDrives, 'recordedDrives'); return s.put([], 'trail'); }).catch(() => { /* still in memory for this run; the next recorded drive to be kept saves the whole list again */ });
   }
   S.trail = [];
 }
